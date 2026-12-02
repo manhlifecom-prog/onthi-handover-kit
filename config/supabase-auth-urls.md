@@ -1,23 +1,24 @@
-# Cấu hình Auth cho Supabase riêng của thầy
+# Cấu hình Auth cho Supabase riêng của thầy (bản AI-only)
 
-Đặt trong Supabase Dashboard → Authentication → URL Configuration (người có quyền project làm).
+Đặt trong Supabase Dashboard → Authentication (người có quyền project làm).
 
 | Mục | Giá trị |
 |---|---|
-| Site URL | `https://thayvinh.vn` (hoặc `https://thayvinh.vn/hoc` nếu giữ basePath — chốt theo PLAN 12.6) |
+| Site URL | `https://thayvinh.vn/hoc` (đã chốt giữ basePath `/hoc`) |
 | Redirect URLs | `https://thayvinh.vn/hoc/auth/callback` |
 | | `https://thayvinh.vn/hoc/**` |
-| | domain thử nghiệm của host (thêm khi QA, gỡ sau GO) |
+| | domain thử nghiệm của host (thêm khi QA, gỡ sau khi xong) |
 
-Mã gọi redirect: `membershipUrl("/auth/callback")` trong `src/lib/app-origin.ts` (đăng ký, gửi lại thư, Google). Phải sửa origin gắn cứng trước (PLAN 3.6).
+Mã gọi redirect: `membershipUrl("/auth/callback")` trong `src/lib/app-origin.ts`. Phải đổi `TVT_MEMBERSHIP_ORIGIN` sang `https://thayvinh.vn` trước (PROMPT bước 2).
 
 ## Provider
-- Email/mật khẩu: bật. Xác nhận email: theo cấu hình hệ cũ [CHƯA XÁC MINH].
-- Google: bật; Client ID/Secret nhập trong dashboard (không ghi vào repo). Trong Google Cloud Console của client đó thêm Authorized redirect URI: `https://<ref-moi>.supabase.co/auth/v1/callback`.
+- Email/mật khẩu: bật. Xác nhận email: bật.
+- Google: **TẮT** (ngoài phạm vi). Route `/hoc/auth/google` ẩn.
 
-## Email
-- SMTP: nếu hệ cũ dùng SMTP riêng thì cấu hình tương tự cho project mới [CHƯA XÁC MINH].
-- Mẫu thư (xác nhận, khôi phục): sao chép từ project cũ; kiểm link dùng `{{ .RedirectTo }}`/Site URL mới.
+## Email (bắt buộc SMTP riêng)
+- Bộ gửi mặc định của Supabase chỉ gửi tới email thành viên của project và giới hạn rất thấp → học viên thật không nhận thư. Cấu hình **SMTP riêng** (Authentication → SMTP Settings). Thông tin SMTP do người dùng nhập; chưa có thì dừng hỏi (PROMPT DỪNG 4).
+- Thư do Supabase Auth gửi: `signUp` (đăng ký), `auth.resend` (gửi lại xác nhận), `resetPasswordForEmail` (quên mật khẩu).
+- Quên mật khẩu là **mã OTP**: mẫu "Reset Password" phải chứa `{{ .Token }}` (web kiểm bằng `verifyOtp` loại `recovery`). Mẫu "Confirm signup" giữ link `{{ .ConfirmationURL }}` trỏ về Site URL mới.
 
 ## Storage
-- Bucket `thay-vinh__ai-knowledge`: private. Ghi bằng service role, đọc qua signed URL.
+- Bucket `thay-vinh__ai-knowledge`: private, tạo bởi `ai-standalone/supabase/migrations/0001_core_ai.sql`. Ghi bằng service role, đọc qua signed URL.

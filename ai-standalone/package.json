@@ -1,0 +1,13 @@
+{
+  "name": "onthi-ai-standalone",
+  "private": true,
+  "type": "module",
+  "description": "Thầy Vinh AI tách khỏi CRM, ghép thẳng vào web ôn thi (Next.js route handler).",
+  "scripts": {
+    "test": "node --test tests/*.test.ts",
+    "scan": "bash scripts/scan-secrets.sh"
+  },
+  "peerDependencies": {
+    "@supabase/supabase-js": "^2.110.0"
+  }
+}

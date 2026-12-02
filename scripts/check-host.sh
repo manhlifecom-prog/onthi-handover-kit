@@ -9,7 +9,7 @@ echo "== Gioi han tien trinh"; ulimit -a 2>/dev/null | grep -Ei "memory|processe
 echo "== Dung luong thu muc hien tai"; df -h . 2>/dev/null | tail -1
 echo "== Ghi file"; T="$(mktemp 2>/dev/null || echo ./.write-test.$$)"; if echo ok > "$T" 2>/dev/null; then echo "ghi duoc ($T)"; rm -f "$T"; else echo "KHONG ghi duoc"; fi
 echo "== Ket noi ra ngoai (chi ma HTTP)"
-for u in https://registry.npmjs.org https://supabase.com https://api.cloudflare.com https://crm.thayvinhtoan.vn; do
+for u in https://registry.npmjs.org https://supabase.com https://api.openai.com; do
   printf '%s -> ' "$u"; curl -s -o /dev/null -m 10 -w '%{http_code} %{time_total}s\n' "$u" || echo "loi"
 done
 echo "== Cong lang nghe hien co"; (ss -ltn 2>/dev/null || netstat -ltn 2>/dev/null) | head -15

@@ -1,11 +1,11 @@
 ---
 name: onthi-chuyen-giao-thayvinh-vn
-description: Chuyển web học viên onthi.thayvinhtoan.vn/hoc (Next.js 16 + Supabase) sang thayvinh.vn trên hosting Mắt Bão Vibe Host và Supabase riêng của Thầy Vinh, có kiểm đếm dữ liệu, cắt chuyển song song và rollback. Dùng khi được dán link repo bộ chuyển giao này hoặc được yêu cầu "triển khai theo PROMPT-TRIEN-KHAI". Không dùng để sửa giao diện hay deploy lên Vercel hiện tại.
+description: Nhân bản web học viên onthi (Next.js 16 + Supabase, giao diện cũ 9a28a16) ra thayvinh.vn/hoc trên hosting Mắt Bão Vibe Host, Supabase và khóa OpenAI riêng của Thầy Vinh; phạm vi đăng nhập + chat AI + quản trị AI, AI chạy trong web (ai-standalone). Dùng khi được dán link repo bộ chuyển giao này hoặc được yêu cầu "triển khai theo PROMPT-TRIEN-KHAI". Không dùng để sửa giao diện hay deploy lên Vercel hiện tại.
 ---
 
 # Skill: chuyển giao onthi sang thayvinh.vn
 
-> CHẾ ĐỘ HIỆN HÀNH: làm theo `PROMPT-TRIEN-KHAI.md` (chế độ tự làm), file này ghi đè các điểm DỪNG xin duyệt ở dưới.
+> CHẾ ĐỘ HIỆN HÀNH: `PROMPT-TRIEN-KHAI.md` ghi đè mọi điểm DỪNG và câu hỏi trong file này và PLAN. Làm theo PROMPT (chế độ tự làm, phương án A: AI chạy trong web bằng `ai-standalone/`, không phụ thuộc CRM). Quy trình dưới đây chỉ là tham khảo cho bản chuyển đầy đủ.
 
 ## Khi nào dùng
 - Có người dán link repo bộ kit này và nói "triển khai theo PROMPT-TRIEN-KHAI".
@@ -13,7 +13,7 @@ description: Chuyển web học viên onthi.thayvinhtoan.vn/hoc (Next.js 16 + Su
 
 ## Quy trình (tóm tắt; chi tiết ở PLAN.md)
 1. Đọc README, PLAN, PROMPT-TRIEN-KHAI. Ghi lại những gì CHƯA XÁC MINH.
-2. Hỏi người dùng thông tin còn thiếu (PLAN mục 12). Không đoán.
+2. Thông tin còn thiếu: chỉ hỏi theo 5 trường hợp DỪNG của PROMPT. Không đoán.
 3. Kiểm host Mắt Bão (PLAN mục 4) bằng `scripts/check-host.sh` và thử nghiệm bắt buộc. Không đạt → phương án B.
 4. Lấy mã nguồn đúng commit (PLAN mục 2), sửa phần gắn cứng domain (PLAN mục 3.6) trên nhánh riêng, build/test.
 5. Dựng Supabase mới: chạy migrations theo thứ tự, kiểm RLS/bucket/Auth URL. **DỪNG xin duyệt** trước khi chạy.
@@ -34,4 +34,5 @@ description: Chuyển web học viên onthi.thayvinhtoan.vn/hoc (Next.js 16 + Su
 - Next.js trong repo nguồn là bản 16.2.9 có thay đổi lớn: đọc `node_modules/next/dist/docs/` trước khi sửa mã (AGENTS.md của repo nguồn).
 
 ## Nhật ký chốt
-- 02/12/2026: tạo bộ kit (chưa có duyệt của Chủ tịch cho bước nào).
+- 02/12/2026: tạo bộ kit.
+- 02/12/2026: sửa theo QA độc lập (onthi-handover-qa-20261202); ghép gói AI độc lập, chọn phương án A (AI trong web, bỏ CRM_API_ORIGIN).
