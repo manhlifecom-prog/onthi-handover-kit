@@ -5,7 +5,7 @@ File này GHI ĐÈ mọi điểm "DỪNG, chờ duyệt" ở các file khác tro
 ## Nhiệm vụ
 Chạy web ôn thi ra **https://thayvinh.vn** trên hosting **Mắt Bão Vibe Host**, dùng **Supabase của người dùng (Thầy Vinh)**.
 Mã nguồn: repo `manhlifecom-prog/vercel-elearning`, nhánh `onthi-live-giao-dien-cu-20261202` (HEAD phải là `9a28a16`).
-Đây là bản NHÂN BẢN RIÊNG, chạy độc lập. CHỈ chuyển 3 thứ: Supabase, hosting, tên miền. Giữ nguyên tính năng, giao diện, đường dẫn `/hoc`.
+Đây là bản NHÂN BẢN RIÊNG, chạy độc lập; hệ thống hiện tại của anh Mạnh (onthi.thayvinhtoan.vn, Supabase, CRM) giữ nguyên, không đụng. PHẠM VI chỉ gồm: (1) ĐĂNG NHẬP, (2) CHAT AI `/hoc/ai`, (3) QUẢN TRỊ AI (`/hoc/admin` phần AI: giáo viên AI, tài liệu luyện tập, người dùng/quyền cần cho quản trị AI). MỌI THỨ KHÁC (khóa học, video, tài liệu, bài kiểm tra, tiến độ, thanh toán khóa học, thông báo, đăng nhập Google) ẨN khỏi menu và route; sau đăng nhập vào thẳng `/hoc/ai`. Giữ nguyên giao diện và đường dẫn `/hoc` của các phần còn lại.
 Chat AI và dịch vụ ngoài (CRM `CRM_API_ORIGIN`, thanh toán AI) giữ cách kết nối về hệ thống của anh Mạnh; khóa do anh Mạnh gửi riêng. KHÔNG dùng Cloudflare/video: không cấu hình 5 biến `CLOUDFLARE_*` (mã tự coi là "chưa cấu hình", web không sập), ẩn các mục xem/tải video.
 
 ## Được tự làm, không cần hỏi
@@ -23,7 +23,8 @@ Chat AI và dịch vụ ngoài (CRM `CRM_API_ORIGIN`, thanh toán AI) giữ các
 4. Cần người dùng đăng nhập panel, dán khóa, hoặc thao tác chỉ chủ tài khoản làm được (thêm bản ghi DNS, nhập khóa). Nói rõ làm gì, chờ họ xong rồi tiếp tục.
 5. Cần khóa của anh Mạnh chưa có: liệt kê CHÍNH XÁC tên biến còn thiếu để người dùng xin anh Mạnh; phần chưa có khóa thì để tắt, tiếp tục các phần khác.
 
-## Điều kiện bắt buộc trước khi báo XONG (kiểm trên bản chạy thật https://thayvinh.vn, báo ĐẠT/KHÔNG ĐẠT từng mục)
+## Điều kiện bắt buộc trước khi báo XONG
+0. PHẠM VI: menu chỉ còn Thầy Vinh AI và Quản trị AI; vào được quản trị AI bằng tài khoản admin, tạo/sửa giáo viên AI và tài liệu luyện tập chạy được. (kiểm trên bản chạy thật https://thayvinh.vn, báo ĐẠT/KHÔNG ĐẠT từng mục)
 1. ĐĂNG NHẬP: đăng ký, đăng nhập email+mật khẩu, tải lại trang vẫn còn phiên, đăng xuất, quên mật khẩu (thư về đúng link thayvinh.vn), quyền học viên/quản trị đúng, vào được trang quản trị bằng tài khoản admin.
 2. MƯỢT: đo thời gian tải trang đầu và chuyển trang (báo số), không lỗi console/server, 390px và 1440px đều ổn, không tràn ngang.
 3. Chat AI: gửi 1 câu hỏi, nhận trả lời dạng dòng chảy không bị cắt. Nếu hệ thống anh Mạnh từ chối đăng nhập từ Supabase mới (rất có thể): ghi đúng mã lỗi và phản hồi, đánh dấu "CHỜ MẠNH sửa phía CRM", KHÔNG tự dựng lại AI, KHÔNG sửa CRM; các mục khác vẫn hoàn tất.
