@@ -1,0 +1,174 @@
+# PLAN chuyển giao onthi → vip.onthi.ai
+
+Ngày lập: 02/12/2026. Trạng thái: **bản chuẩn bị, chưa có bước nào được duyệt chạy.**
+Ký hiệu: **[ĐÃ XÁC MINH]** đọc từ mã/git ngày 02/12; **[CHƯA XÁC MINH]** cần kiểm khi triển khai.
+
+## 1. Mục tiêu
+- Chạy web học viên (đăng nhập, khóa học, video, tiến độ, thông báo, AI chat `/hoc/ai`, nạp tiền AI, admin) ở `https://vip.onthi.ai`.
+- Hosting: Mắt Bão gói **Vibe Host** của Thầy Vinh. Cơ sở dữ liệu: **Supabase project riêng** của thầy.
+- Hệ cũ `onthi.thayvinhtoan.vn` chạy song song tới khi GO và thêm tối thiểu 14 ngày sau.
+- Không mất tài khoản, lịch sử chat AI, tiến độ, ghi danh, thanh toán; số đếm trước/sau khớp.
+
+## 2. Nguồn đã xác minh
+| Mục | Giá trị | Trạng thái |
+|---|---|---|
+| Repo gốc local | `Thầy Vinh Toán/elearning-restore-ai` | [ĐÃ XÁC MINH] |
+| Remote | `github.com/manhlifecom-prog/vercel-elearning` (private) | [ĐÃ XÁC MINH] remote; quyền private: [CHƯA XÁC MINH lại hôm nay] |
+| HEAD đã commit | `8750be8` "Preserve streaming cache controls through the AI proxy" | [ĐÃ XÁC MINH] |
+| WIP chưa commit trong repo gốc | 16 file sửa + 15 mục mới (xem dưới) | [ĐÃ XÁC MINH] `git status` |
+| Live `onthi.thayvinhtoan.vn` | Vercel project `vercel-elearning`, `dpl_2ANjUvVUJddDPQvKp8rdKXBvV7Br` = HEAD + WIP | theo `ads-ops/onthi-ui-speed-20261202/BAO-CAO.md` (đối chiếu trước đó, không đọc lại live hôm nay) |
+| Bản live đã chép thành commit | `9a28a16` "Snapshot live tree: HEAD 8750be8 + Codex WIP" (31 file, +2066/−136) | [ĐÃ XÁC MINH] |
+| **Bản giao diện mới (nguồn phải dùng)** | nhánh `onthi-ui-speed-20261202`, worktree `Thầy Vinh Toán/onthi-ui-speed-wt`, HEAD `9aa7c41` | [ĐÃ XÁC MINH]; QA độc lập PASS có điều kiện (`ads-ops/onthi-ui-speed-20261202/QA-doc-lap.md`) |
+| Commit trên nhánh sau 8750be8 | `9a28a16` → `eee85a2` (demo mode badge) → `3fcb1dc` (UI rail/history/login/admin) → `9f0e1a8` → `9aa7c41` | [ĐÃ XÁC MINH] |
+| Còn chờ của bản UI mới | lỗi chữ đậm admin; chưa preview/QA thật bằng tài khoản test | theo QA-doc-lap.md |
+| Writer onthi hiện tại | TV1/Claude (Codex đã dừng code) | theo giao việc 02/12 |
+
+WIP billing/AI có trong bản live (nằm trong `9a28a16`, CHƯA có trên remote):
+- Mới: `src/app/admin/billing/`, `src/app/api/billing/` (webhook SePay), `src/components/AiBillingPanel.tsx`, `TeacherAvatar.tsx`, `src/lib/ai-billing-quote.ts(+test)`, `ai-billing-sepay.ts(+test)`, `consume-answer-stream.ts(+test)`, `default-tutor.ts`, `text-reveal.ts(+test)`.
+- Sửa: `next.config.ts`, `src/app/admin/ai/actions.ts`, `ai-workspace.css`, `globals.css`, `AdminConsole.tsx`, `AdminNavigation.tsx`, `AiMessageBubble.tsx`, `PracticeDocumentManager.tsx`, `StaffAccessPanel.tsx`, `TeachingAgentAdmin.tsx`, `TeachingAgentPicker.tsx`, `TeachingAgentSettings.tsx`, `ThayVinhAiWorkspace.tsx`, `src/lib/app-origin.ts`, `public-auth.test.ts`, `thay-vinh-ai-portal-contract.test.ts`.
+- `deployments/`, `outputs/` chưa commit: **không** đưa vào nguồn (tệp vận hành).
+
+Lấy nguồn (sau khi nhánh đã được đẩy lên remote):
+```
+git clone https://github.com/manhlifecom-prog/vercel-elearning.git onthi-src
+cd onthi-src && git checkout onthi-ui-speed-20261202   # kiểm HEAD đúng SHA đã duyệt (hiện 9aa7c41)
+```
+**Điều kiện trước:** nhánh `onthi-ui-speed-20261202` hiện CHỈ có ở local. Việc `git push origin onthi-ui-speed-20261202` (đưa cả WIP billing/AI lên GitHub) cần **TV1/Chủ tịch duyệt**; bộ kit không tự push. Nếu SHA cuối thay đổi sau khi sửa lỗi chữ đậm admin, cập nhật bảng này.
+
+## 3. Kiến trúc hiện tại (đọc từ mã `9aa7c41`)
+### 3.1 Khung
+- Next.js **16.2.9** (Turbopack build), React 19.2.4, TypeScript. `basePath: "/hoc"`. Server Actions body 4mb.
+- Có SSR, Route Handlers, Server Actions, và **`src/proxy.ts`** (thay middleware ở Next 16) chạy trên mọi `/hoc/:path*` để làm mới cookie Supabase (`auth.getClaims()`), không redirect.
+- Node: máy dev đang dùng v26; repo **không khai `engines`/.nvmrc** → bản Node tối thiểu cần kiểm theo tài liệu Next 16 trong `node_modules/next/dist/docs/` [CHƯA XÁC MINH con số].
+- `vercel.json`: chỉ `regions: ["sin1"]`. Route có `preferredRegion = "sin1"`, `dynamic = "force-dynamic"`, `/api/ai/[...path]` có `maxDuration = 120` (giây).
+- Lệnh: `npm ci` / `npm run build` (`next build`) / `npm start` (`next start`) / `npm test` (node --test, src/lib) / `npm run lint`. Repo có cả `package-lock.json` và `pnpm-lock.yaml`: chọn một (đề xuất npm theo package-lock).
+
+### 3.2 Route Handlers
+- `api/ai/[...path]`: **proxy** GET/POST/PATCH/DELETE tới `CRM_API_ORIGIN` (mặc định `https://crm.thayvinhtoan.vn`) với danh sách path cho phép (bootstrap, teaching-agents, conversations, messages, consent…). **Bộ não AI chat không nằm trong repo này** — nằm ở CRM Thầy Vinh. Response là stream.
+- `api/ai/profile`, `api/billing/sepay` (webhook SePay, xác thực `TVT_AI_BILLING_SEPAY_SECRET`, giới hạn 32KB), `api/integrations/crm/members` (GET, xác thực `CRM_ELEARNING_SHARED_SECRET`).
+- `auth/google`, `auth/register`, `auth/register/resend`, `auth/callback`, `reset-password`.
+
+### 3.3 Supabase
+- Auth: email/mật khẩu + **Google OAuth** (`signInWithOAuth provider google`), redirect về `membershipUrl("/auth/callback")`.
+- Bảng `public` web dùng: `elearning_profiles, elearning_courses, elearning_sections, elearning_lessons, elearning_video_assets, elearning_enrollments, elearning_progress, elearning_active_sessions, elearning_access_events, elearning_notifications, elearning_notification_reads, elearning_consultation_requests`, và AI: `ai_teaching_agents, ai_practice_documents, ai_material_folders, ai_agent_grants, ai_agent_requests, ai_billing_payments, ai_billing_wallet, ai_billing_usage, ai_billing_settings`, RPC `ai_billing_teacher_totals`.
+- Migrations trong repo nguồn `supabase/migrations/` (8 tệp, theo thứ tự tên): `20260716090000_member_access_single_session`, `20260716103000_course_lesson_counts`, `20260801090000_tvt_membership_access_model`, `20260801113000_tvt_membership_rls_hardening`, `20260801120000_tvt_entitlement_basis_boundary`, `20260801121000_tvt_free_secret_catalog`, `20260819174003_student_portal_features`, `20261111120000_elearning_manager_role`. Có thêm `supabase/schema.sql` (nền) và `seed-content.sql`.
+- **Thiếu trong repo nguồn:** bảng `ai_*`, `ai_billing_*`, `elearning_consultation_requests` không có migration ở đây. Migrations tương ứng tìm thấy ở `Thầy Vinh Toán/thay-vinh-crm-cutover/supabase/migrations/` (`20261109100000_onthi_teaching_agents`, `20261109101000_onthi_practice_materials`, `20261109160000_onthi_agent_meeting_alignment`, `20261112112333_onthi_ai_prepaid_billing`, `20261112120005_onthi_ai_billing_retention_indexes`, `20261112120805_onthi_builtin_tutor_configuration`, `20261114070120_onthi_profile_identity_anchor`) [CHƯA XÁC MINH là đủ và khớp DB live; `elearning_consultation_requests` chưa thấy migration].
+- Script `scripts/migrate-to-crm.mjs` cho thấy dữ liệu onthi đã từng được chuyển từ project Supabase onthi cũ sang **Supabase CRM dùng chung** (hệ sinh thái Mạnh Marketing). Project nào đang là nguồn thật hiện tại: [CHƯA XÁC MINH — đọc env Vercel production, chỉ tên/host, không in khóa].
+- Storage: bucket `thay-vinh__ai-knowledge` (avatar gia sư AI, tài liệu luyện tập; signed URL 1 giờ). Policy bucket: [CHƯA XÁC MINH, chưa thấy trong migrations repo nguồn].
+
+### 3.4 Dịch vụ ngoài
+- Cloudflare R2 (S3 API) + Cloudflare Stream/API (video, upload) qua `src/lib/cloudflare.ts`.
+- CRM Thầy Vinh `crm.thayvinhtoan.vn`: AI chat, teaching agents (proxy).
+- SePay: webhook nạp tiền AI (`/hoc/api/billing/sepay`).
+- Email Auth: do Supabase Auth gửi (SMTP của project) [CHƯA XÁC MINH cấu hình SMTP tùy chỉnh].
+- Không gọi OpenAI trực tiếp trong repo này (AI nằm sau CRM). Smax không có trong repo này.
+
+### 3.5 Biến môi trường
+Xem `config/.env.example` (quét `process.env.*` trong `src/`, `scripts/`, `next.config.ts`).
+
+### 3.6 Phần GẮN CỨNG domain — bắt buộc sửa mã trước khi chạy ở vip.onthi.ai
+- `src/lib/app-origin.ts`: `TVT_MEMBERSHIP_ORIGIN = "https://onthi.thayvinhtoan.vn"` → dùng cho redirect Auth/Google/email. Đề xuất: đọc từ biến `NEXT_PUBLIC_APP_ORIGIN` có mặc định cũ.
+- `next.config.ts`: redirects theo host `vercel-elearning.vercel.app` và `onthi.thayvinhtoan.vn` → thêm luật cho `vip.onthi.ai` (`/` → `/hoc`).
+- `src/lib/public-auth.test.ts` kiểm domain cũ → cập nhật test.
+- `TVT_PUBLIC_ORIGIN = "https://thayvinhtoan.vn"` (link về trang bán hàng/học phí) — giữ hay đổi: hỏi thầy.
+- Quyết định có giữ basePath `/hoc` (URL `vip.onthi.ai/hoc`) hay về gốc: hỏi thầy; đổi basePath là thay đổi lớn, cần QA toàn bộ.
+
+## 4. Mắt Bão Vibe Host — KHÔNG giả định giống Vercel
+Thông tin gói chưa có [CHƯA XÁC MINH toàn bộ]. Câu hỏi/thử nghiệm bắt buộc (ghi kết quả + bằng chứng):
+1. Có chạy tiến trình Node lâu dài không (Node app/PM2/Passenger/Docker)? Phiên bản Node chọn được? Cần ≥ bản Next 16.2.9 yêu cầu.
+2. Chạy được `npm ci && npm run build && npm start` (hoặc `output: "standalone"` + `node server.js`) không? RAM khi build (Next build thường cần ≥ 2GB) — nếu thiếu thì build ở máy/CI rồi tải bản standalone lên.
+3. SSR + Route Handlers + `proxy.ts` hoạt động sau reverse proxy (Nginx/LiteSpeed)? Header `x-forwarded-*`, cookie `Secure`.
+4. **Streaming response** cho `/hoc/api/ai/*`: proxy có buffer không? Thử: endpoint trả từng chunk mỗi 1s trong 60s, đo thời điểm nhận chunk đầu bằng `curl -N`.
+5. Timeout yêu cầu tối đa (cần ≥ 120s cho AI), giới hạn bộ nhớ/CPU tiến trình, số tiến trình, tự khởi động lại khi crash/reboot.
+6. Biến môi trường: đặt ở panel hay `.env` trên đĩa; quyền đọc tệp; có bị lộ qua web root không.
+7. Cron (nếu sau này cần), ghi file (thư mục `.next/cache` cần ghi được).
+8. Kênh deploy: git pull / SSH / panel upload / CI. Có SSH không?
+9. Domain/SSL: gắn `vip.onthi.ai`, SSL Let's Encrypt tự gia hạn, HTTP→HTTPS.
+10. CDN/cache phía trước: tắt cache cho `/hoc/api/*` và trang có cookie.
+11. Vị trí máy chủ (độ trễ tới Supabase region đã chọn, tới Cloudflare, CRM).
+12. Băng thông/tháng, sao lưu, nhật ký lỗi xem ở đâu.
+
+Chạy `scripts/check-host.sh` trên máy chủ (qua SSH) để lấy phiên bản Node/npm, RAM, quyền ghi, kết nối ra ngoài.
+
+**Phương án B** (khi Vibe Host không chạy Node SSR/stream/timeout 120s):
+- B1: Vercel project mới **thuộc tài khoản của thầy**, gắn domain `vip.onthi.ai`; Mắt Bão chỉ giữ DNS/domain. Ít rủi ro nhất vì mã đang chạy trên Vercel.
+- B2: Cloudflare (Workers qua OpenNext) — cần thử tương thích Next 16 + `proxy.ts` [CHƯA XÁC MINH].
+- B3: VPS Mắt Bão (nếu có) chạy Node + PM2 + Nginx.
+Không dùng xuất tĩnh (`output: export`): app cần SSR, auth cookie, route handlers.
+
+## 5. Supabase riêng của thầy
+1. Thầy tạo project mới trong **tổ chức Supabase của thầy** (region gần máy chủ đích, đề xuất Singapore). Người triển khai không tự tạo tổ chức/mời thành viên.
+2. Đọc `supabase/schema.sql` + migrations của repo nguồn; so với schema DB live hiện tại (chỉ đọc cấu trúc) để biết thứ tự đúng. Đề xuất thứ tự: `schema.sql` (nếu migration đầu cần bảng nền) → 8 migrations theo tên → 7 migrations onthi AI/billing từ `thay-vinh-crm-cutover` → phần thiếu (`elearning_consultation_requests`, policy bucket) viết migration mới + bản down. Tách khỏi các bảng CRM khác: chỉ mang bảng onthi dùng.
+3. Chạy trên project **mới, rỗng** trước; ghi lại lỗi. **DỪNG xin duyệt** trước khi chạy.
+4. Kiểm RLS: mọi bảng `public` dùng bởi web có `enable row level security`; thử bằng tài khoản học viên test: chỉ đọc khóa được ghi danh, chỉ ghi tiến độ của mình; tài khoản admin/manager thấy đúng phần.
+5. Storage: tạo bucket `thay-vinh__ai-knowledge` private, policy chỉ service role ghi, đọc qua signed URL.
+6. Auth: xem `config/supabase-auth-urls.md` (Site URL `https://vip.onthi.ai`, redirect `https://vip.onthi.ai/hoc/auth/callback`, Google provider, mẫu email, SMTP).
+7. Nếu dùng Supabase mới thì CRM `crm.thayvinhtoan.vn` (AI) vẫn đọc DB cũ: **phải quyết định** AI backend chuyển theo hay giữ (mục 12).
+
+## 6. DNS/SSL cho vip.onthi.ai
+Xem `config/dns-vip-onthi-ai.md`. Giá trị A/CNAME lấy từ panel Mắt Bão (hoặc Vercel nếu B1), không đoán IP. Hạ TTL xuống 300 trước cắt chuyển 24–48 giờ.
+
+## 7. Build/test/deploy
+```
+npm ci
+npm test          # node --test src/lib/*.test.ts
+npm run lint
+npm run build     # next build
+npm start         # next start (PORT do host cấp)
+```
+Đề xuất thêm `output: "standalone"` nếu host cần gói gọn (thay đổi mã → QA). Deploy thử ở domain tạm trước, chỉ trỏ Supabase mới.
+
+## 8. Dữ liệu: backup, chuyển, kiểm đếm
+- Bảng cần chuyển: toàn bộ `elearning_*` và `ai_*` ở mục 3.3; Storage object bucket `thay-vinh__ai-knowledge`; video ở Cloudflare giữ nguyên (chỉ cấp khóa R2/Stream cho host mới hoặc chuyển tài khoản Cloudflare — hỏi thầy).
+- Lịch sử chat AI (conversations/messages) nằm ở CRM [CHƯA XÁC MINH tên bảng] — chuyển cùng nếu AI backend đi theo.
+- **auth.users**: chuyển bằng `pg_dump` schema `auth` bảng `users`, `identities` trực tiếp DB→DB do chủ dữ liệu (Chủ tịch/thầy) chạy, giữ nguyên `id` để khóa ngoại khớp, giữ mật khẩu băm (người dùng không phải đặt lại). Tệp dump chỉ ở máy chủ dữ liệu, mã hóa, xóa sau khi xác nhận; **không** vào repo, không vào chat. Người dùng Google: identity chuyển theo; Google OAuth client phải thêm redirect mới.
+- Kiểm đếm: chạy `scripts/count-tables.sql` trên nguồn và đích, lưu kết quả (chỉ số đếm, không dữ liệu) vào báo cáo; thêm checksum theo cột id (`md5(string_agg(id::text, ',' order by id))`). Khớp 100% mới qua.
+- Thanh toán: số dư ví AI (`ai_billing_wallet`) và tổng `ai_billing_payments` phải khớp từng giáo viên (RPC `ai_billing_teacher_totals`).
+- Webhook SePay: đổi URL webhook sang `https://vip.onthi.ai/hoc/api/billing/sepay` chỉ tại thời điểm cắt chuyển (thầy/Chủ tịch làm trong SePay).
+
+## 9. Cắt chuyển và ROLLBACK
+| Bước | Việc | Rollback |
+|---|---|---|
+| C0 | Hệ mới chạy ở domain thử, QA PASS, dữ liệu thử khớp | Không cần |
+| C1 | Hạ TTL DNS 300s | Nâng lại TTL |
+| C2 | Thông báo bảo trì ngắn; **đóng băng ghi** hệ cũ (tắt đăng ký/nạp tiền/chat, giữ xem) | Mở lại ghi hệ cũ |
+| C3 | Dump/chuyển phần chênh + auth.users; đếm lại | Bỏ DB mới, hệ cũ mở ghi |
+| C4 | Đổi DNS `vip.onthi.ai` → host mới (domain mới nên hệ cũ không bị ảnh hưởng) | Trỏ DNS về trang tạm hoặc gỡ bản ghi |
+| C5 | Đổi webhook SePay, Google redirect, `CRM` liên kết | Đổi lại URL cũ |
+| C6 | Chuyển hướng `onthi.thayvinhtoan.vn` → `vip.onthi.ai` (chỉ khi GO thêm lần nữa) | Gỡ redirect trên Vercel cũ |
+| C7 | Theo dõi 14 ngày; giữ Vercel + Supabase cũ, không xóa | Quay về hệ cũ: gỡ redirect C6, đồng bộ ngược dữ liệu ghi mới (cần script đếm chênh) |
+Lưu ý: sau C6, dữ liệu ghi mới ở hệ mới; rollback phải đồng bộ ngược (đăng ký/nạp tiền mới) — ghi danh sách id thay đổi từ thời điểm C4.
+
+## 10. Tiêu chí GO/NO-GO và checklist QA
+GO khi đủ: host đạt mục 4 (stream + timeout 120s), build/test PASS trên đúng SHA, migrations chạy sạch trên DB rỗng, RLS kiểm đạt, đếm dữ liệu khớp 100%, QA dưới đây PASS bởi QA độc lập, có lời duyệt của Chủ tịch/thầy. Thiếu một → NO-GO.
+
+QA sau chuyển (tài khoản test, không dùng tài khoản học viên thật):
+- [ ] Đăng ký, đăng nhập email/mật khẩu, quên mật khẩu (thư về đúng link vip.onthi.ai), đăng xuất, đăng nhập Google.
+- [ ] Một phiên duy nhất (`elearning_active_sessions`) vẫn hoạt động.
+- [ ] Học viên chỉ thấy khóa được ghi danh; admin/manager thấy console đúng quyền.
+- [ ] Video phát (Cloudflare), tiến độ lưu và hiện lại sau refresh.
+- [ ] `/hoc/ai`: chọn gia sư, gửi câu, **chữ stream dần** (không đợi cả câu), lịch sử hiện lại, câu dài > 60s không bị cắt.
+- [ ] Nạp tiền AI: webhook SePay thử bằng payload test (không giao dịch thật) → ví cộng đúng; secret sai → 401.
+- [ ] Thông báo, hồ sơ, tài liệu luyện tập (signed URL ảnh avatar/tài liệu).
+- [ ] Ảnh chụp 390px và 1440px các trang: login, dashboard, learn, ai, admin.
+- [ ] Không lỗi console/5xx; thời gian tải trang đầu so với hệ cũ.
+
+## 11. Rủi ro
+- Vibe Host là hosting chia sẻ, có thể không chạy Node SSR/stream lâu → phương án B.
+- AI chat phụ thuộc CRM `crm.thayvinhtoan.vn` + DB dùng chung: tách Supabase riêng mà không tách AI backend sẽ làm AI đọc sai DB.
+- Thiếu migration cho một số bảng/bucket policy → phải dựng lại từ schema live, dễ lệch.
+- Domain gắn cứng trong mã → quên sửa sẽ làm link email/Google quay về domain cũ.
+- Chuyển auth.users sai cách làm mất đăng nhập hoặc vi phạm dữ liệu cá nhân.
+- WIP billing/AI chưa từng lên GitHub: mất máy local là mất nguồn bản live → ưu tiên duyệt push nhánh.
+- Hai lockfile (npm/pnpm) có thể cài khác phiên bản.
+
+## 12. Câu cần Chủ tịch/thầy trả lời
+1. Chi tiết gói Mắt Bão Vibe Host (tên gói, có Node.js? SSH? RAM? timeout?), người có quyền panel.
+2. Supabase mới: thầy tạo project (URL, anon key, service role) và cấp quyền cho người triển khai thế nào.
+3. Quyền DNS `onthi.ai` nằm ở đâu (Mắt Bão hay nơi khác), ai sửa.
+4. AI backend (CRM `crm.thayvinhtoan.vn`, gia sư AI, lịch sử chat, ví AI) chuyển theo sang hệ của thầy hay vẫn dùng CRM chung?
+5. Video Cloudflare: giữ tài khoản Cloudflare hiện tại hay chuyển sang tài khoản của thầy?
+6. URL mới giữ `/hoc` hay về gốc `vip.onthi.ai/`? Link "trang bán hàng" vẫn về thayvinhtoan.vn?
+7. Sau cắt chuyển, `onthi.thayvinhtoan.vn` chuyển hướng sang vip.onthi.ai hay chạy song song lâu dài?
+8. Duyệt push nhánh `onthi-ui-speed-20261202` lên `vercel-elearning` (sau khi sửa lỗi chữ đậm admin + QA thật).
+9. Google OAuth client: dùng client hiện tại (thêm redirect) hay thầy tạo client mới?

@@ -1,0 +1,16 @@
+.env
+.env.*
+!config/.env.example
+*.dump
+*.sql.gz
+dump*.sql
+*-dump.sql
+*backup*.sql
+*.csv
+*.xlsx
+node_modules/
+backups/
+exports/
+*.pem
+*.key
+.DS_Store

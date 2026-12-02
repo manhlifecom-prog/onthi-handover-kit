@@ -1,0 +1,35 @@
+---
+name: onthi-chuyen-giao-vip-onthi-ai
+description: Chuyển web học viên onthi.thayvinhtoan.vn/hoc (Next.js 16 + Supabase) sang vip.onthi.ai trên hosting Mắt Bão Vibe Host và Supabase riêng của Thầy Vinh, có kiểm đếm dữ liệu, cắt chuyển song song và rollback. Dùng khi được dán link repo bộ chuyển giao này hoặc được yêu cầu "triển khai theo PROMPT-TRIEN-KHAI". Không dùng để sửa giao diện hay deploy lên Vercel hiện tại.
+---
+
+# Skill: chuyển giao onthi sang vip.onthi.ai
+
+## Khi nào dùng
+- Có người dán link repo bộ kit này và nói "triển khai theo PROMPT-TRIEN-KHAI".
+- Cần chuẩn bị/kiểm tra từng phần: host Mắt Bão, Supabase mới, DNS, chuyển dữ liệu, cắt chuyển.
+
+## Quy trình (tóm tắt; chi tiết ở PLAN.md)
+1. Đọc README, PLAN, PROMPT-TRIEN-KHAI. Ghi lại những gì CHƯA XÁC MINH.
+2. Hỏi người dùng thông tin còn thiếu (PLAN mục 12). Không đoán.
+3. Kiểm host Mắt Bão (PLAN mục 4) bằng `scripts/check-host.sh` và thử nghiệm bắt buộc. Không đạt → phương án B.
+4. Lấy mã nguồn đúng commit (PLAN mục 2), sửa phần gắn cứng domain (PLAN mục 3.6) trên nhánh riêng, build/test.
+5. Dựng Supabase mới: chạy migrations theo thứ tự, kiểm RLS/bucket/Auth URL. **DỪNG xin duyệt** trước khi chạy.
+6. Deploy bản thử lên host đích ở domain tạm/subdomain thử. **DỪNG xin duyệt** trước khi deploy.
+7. Chuyển dữ liệu thử, đếm trước/sau bằng `scripts/count-tables.sql`. **DỪNG xin duyệt** trước khi ghi dữ liệu thật.
+8. QA theo checklist (PLAN mục 10) bằng tài khoản test.
+9. Cắt chuyển: đóng băng ghi ngắn, đồng bộ phần chênh, đếm lại, đổi DNS vip.onthi.ai. **DỪNG xin duyệt** GO/NO-GO.
+10. Theo dõi, giữ hệ thống cũ chạy tối thiểu 14 ngày, rollback theo PLAN mục 9 nếu cần.
+
+## Luật cứng
+- Không đưa secret/token/key/mật khẩu, email/SĐT/tên học viên, dump DB, CSV vào repo hay vào chat. `verify-env.mjs` chỉ in tên biến.
+- Repo kit và repo mã nguồn phải private.
+- Không tự cấp quyền cho bên ngoài (không mời thành viên, không tạo OAuth app, không thêm SSH key người lạ) khi chưa có lời chủ tài khoản.
+- Không chuyển production (đổi DNS vip.onthi.ai, tắt hệ cũ, chuyển auth.users) khi chưa đủ cấu hình đích và chưa có GO.
+- Giữ hệ thống cũ `onthi.thayvinhtoan.vn` chạy suốt quá trình; không xóa project Vercel/Supabase cũ.
+- Mọi hành động không đảo ngược (migration lên DB thật, ghi dữ liệu, deploy, đổi DNS, xóa) phải xin duyệt đúng việc đó.
+- Điều gì không kiểm được thì ghi "CHƯA XÁC MINH", không bịa.
+- Next.js trong repo nguồn là bản 16.2.9 có thay đổi lớn: đọc `node_modules/next/dist/docs/` trước khi sửa mã (AGENTS.md của repo nguồn).
+
+## Nhật ký chốt
+- 02/12/2026: tạo bộ kit (chưa có duyệt của Chủ tịch cho bước nào).
