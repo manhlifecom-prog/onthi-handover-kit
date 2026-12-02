@@ -1,10 +1,10 @@
-# PLAN chuyển giao onthi → vip.onthi.ai
+# PLAN chuyển giao onthi → thayvinh.vn
 
 Ngày lập: 02/12/2026. Trạng thái: **bản chuẩn bị, chưa có bước nào được duyệt chạy.**
 Ký hiệu: **[ĐÃ XÁC MINH]** đọc từ mã/git ngày 02/12; **[CHƯA XÁC MINH]** cần kiểm khi triển khai.
 
 ## 1. Mục tiêu
-- Chạy web học viên (đăng nhập, khóa học, video, tiến độ, thông báo, AI chat `/hoc/ai`, nạp tiền AI, admin) ở `https://vip.onthi.ai`.
+- Chạy web học viên (đăng nhập, khóa học, video, tiến độ, thông báo, AI chat `/hoc/ai`, nạp tiền AI, admin) ở `https://thayvinh.vn`.
 - Hosting: Mắt Bão gói **Vibe Host** của Thầy Vinh. Cơ sở dữ liệu: **Supabase project riêng** của thầy.
 - Hệ cũ `onthi.thayvinhtoan.vn` chạy song song tới khi GO và thêm tối thiểu 14 ngày sau.
 - Không mất tài khoản, lịch sử chat AI, tiến độ, ghi danh, thanh toán; số đếm trước/sau khớp.
@@ -68,12 +68,12 @@ Giao diện mới làm ĐỢT SAU: `git checkout onthi-ui-speed-20261202` (HEAD 
 ### 3.5 Biến môi trường
 Xem `config/.env.example` (quét `process.env.*` trong `src/`, `scripts/`, `next.config.ts`).
 
-### 3.6 Phần GẮN CỨNG domain — bắt buộc sửa mã trước khi chạy ở vip.onthi.ai
+### 3.6 Phần GẮN CỨNG domain — bắt buộc sửa mã trước khi chạy ở thayvinh.vn
 - `src/lib/app-origin.ts`: `TVT_MEMBERSHIP_ORIGIN = "https://onthi.thayvinhtoan.vn"` → dùng cho redirect Auth/Google/email. Đề xuất: đọc từ biến `NEXT_PUBLIC_APP_ORIGIN` có mặc định cũ.
-- `next.config.ts`: redirects theo host `vercel-elearning.vercel.app` và `onthi.thayvinhtoan.vn` → thêm luật cho `vip.onthi.ai` (`/` → `/hoc`).
+- `next.config.ts`: redirects theo host `vercel-elearning.vercel.app` và `onthi.thayvinhtoan.vn` → thêm luật cho `thayvinh.vn` (`/` → `/hoc`).
 - `src/lib/public-auth.test.ts` kiểm domain cũ → cập nhật test.
 - `TVT_PUBLIC_ORIGIN = "https://thayvinhtoan.vn"` (link về trang bán hàng/học phí) — giữ hay đổi: hỏi thầy.
-- Quyết định có giữ basePath `/hoc` (URL `vip.onthi.ai/hoc`) hay về gốc: hỏi thầy; đổi basePath là thay đổi lớn, cần QA toàn bộ.
+- Quyết định có giữ basePath `/hoc` (URL `thayvinh.vn/hoc`) hay về gốc: hỏi thầy; đổi basePath là thay đổi lớn, cần QA toàn bộ.
 
 ## 4. Mắt Bão Vibe Host — KHÔNG giả định giống Vercel
 Thông tin gói chưa có [CHƯA XÁC MINH toàn bộ]. Câu hỏi/thử nghiệm bắt buộc (ghi kết quả + bằng chứng):
@@ -85,7 +85,7 @@ Thông tin gói chưa có [CHƯA XÁC MINH toàn bộ]. Câu hỏi/thử nghiệ
 6. Biến môi trường: đặt ở panel hay `.env` trên đĩa; quyền đọc tệp; có bị lộ qua web root không.
 7. Cron (nếu sau này cần), ghi file (thư mục `.next/cache` cần ghi được).
 8. Kênh deploy: git pull / SSH / panel upload / CI. Có SSH không?
-9. Domain/SSL: gắn `vip.onthi.ai`, SSL Let's Encrypt tự gia hạn, HTTP→HTTPS.
+9. Domain/SSL: gắn `thayvinh.vn`, SSL Let's Encrypt tự gia hạn, HTTP→HTTPS.
 10. CDN/cache phía trước: tắt cache cho `/hoc/api/*` và trang có cookie.
 11. Vị trí máy chủ (độ trễ tới Supabase region đã chọn, tới Cloudflare, CRM).
 12. Băng thông/tháng, sao lưu, nhật ký lỗi xem ở đâu.
@@ -93,7 +93,7 @@ Thông tin gói chưa có [CHƯA XÁC MINH toàn bộ]. Câu hỏi/thử nghiệ
 Chạy `scripts/check-host.sh` trên máy chủ (qua SSH) để lấy phiên bản Node/npm, RAM, quyền ghi, kết nối ra ngoài.
 
 **Phương án B** (khi Vibe Host không chạy Node SSR/stream/timeout 120s):
-- B1: Vercel project mới **thuộc tài khoản của thầy**, gắn domain `vip.onthi.ai`; Mắt Bão chỉ giữ DNS/domain. Ít rủi ro nhất vì mã đang chạy trên Vercel.
+- B1: Vercel project mới **thuộc tài khoản của thầy**, gắn domain `thayvinh.vn`; Mắt Bão giữ domain/DNS (Vercel chỉ làm host). Ít rủi ro nhất vì mã đang chạy trên Vercel.
 - B2: Cloudflare (Workers qua OpenNext) — cần thử tương thích Next 16 + `proxy.ts` [CHƯA XÁC MINH].
 - B3: VPS Mắt Bão (nếu có) chạy Node + PM2 + Nginx.
 Không dùng xuất tĩnh (`output: export`): app cần SSR, auth cookie, route handlers.
@@ -104,11 +104,12 @@ Không dùng xuất tĩnh (`output: export`): app cần SSR, auth cookie, route 
 3. Chạy trên project **mới, rỗng** trước; ghi lại lỗi. **DỪNG xin duyệt** trước khi chạy.
 4. Kiểm RLS: mọi bảng `public` dùng bởi web có `enable row level security`; thử bằng tài khoản học viên test: chỉ đọc khóa được ghi danh, chỉ ghi tiến độ của mình; tài khoản admin/manager thấy đúng phần.
 5. Storage: tạo bucket `thay-vinh__ai-knowledge` private, policy chỉ service role ghi, đọc qua signed URL.
-6. Auth: xem `config/supabase-auth-urls.md` (Site URL `https://vip.onthi.ai`, redirect `https://vip.onthi.ai/hoc/auth/callback`, Google provider, mẫu email, SMTP).
+6. Auth: xem `config/supabase-auth-urls.md` (Site URL `https://thayvinh.vn`, redirect `https://thayvinh.vn/hoc/auth/callback`, Google provider, mẫu email, SMTP).
 7. Nếu dùng Supabase mới thì CRM `crm.thayvinhtoan.vn` (AI) vẫn đọc DB cũ: **phải quyết định** AI backend chuyển theo hay giữ (mục 12).
 
-## 6. DNS/SSL cho vip.onthi.ai
-Xem `config/dns-vip-onthi-ai.md`. Giá trị A/CNAME lấy từ panel Mắt Bão (hoặc Vercel nếu B1), không đoán IP. Hạ TTL xuống 300 trước cắt chuyển 24–48 giờ.
+## 6. DNS/SSL cho thayvinh.vn
+**Cập nhật 02/12 (Chủ tịch):** đích đổi từ vip.onthi.ai sang **thayvinh.vn**; tên miền và hosting Vibe Host cùng ở Mắt Bão. [CHƯA XÁC MINH] bản ghi hiện có của thayvinh.vn (A/MX/TXT) — phải chụp lại và giữ nguyên MX/TXT (email) khi sửa. Chọn gốc `thayvinh.vn` hay `www`/subdomain: hỏi người dùng.
+Xem `config/dns-thayvinh-vn.md`. Giá trị A/CNAME lấy từ panel Mắt Bão (hoặc Vercel nếu B1), không đoán IP. Hạ TTL xuống 300 trước cắt chuyển 24–48 giờ.
 
 ## 7. Build/test/deploy
 ```
@@ -126,7 +127,7 @@ npm start         # next start (PORT do host cấp)
 - **auth.users**: chuyển bằng `pg_dump` schema `auth` bảng `users`, `identities` trực tiếp DB→DB do chủ dữ liệu (Chủ tịch/thầy) chạy, giữ nguyên `id` để khóa ngoại khớp, giữ mật khẩu băm (người dùng không phải đặt lại). Tệp dump chỉ ở máy chủ dữ liệu, mã hóa, xóa sau khi xác nhận; **không** vào repo, không vào chat. Người dùng Google: identity chuyển theo; Google OAuth client phải thêm redirect mới.
 - Kiểm đếm: chạy `scripts/count-tables.sql` trên nguồn và đích, lưu kết quả (chỉ số đếm, không dữ liệu) vào báo cáo; thêm checksum theo cột id (`md5(string_agg(id::text, ',' order by id))`). Khớp 100% mới qua.
 - Thanh toán: số dư ví AI (`ai_billing_wallet`) và tổng `ai_billing_payments` phải khớp từng giáo viên (RPC `ai_billing_teacher_totals`).
-- Webhook SePay: đổi URL webhook sang `https://vip.onthi.ai/hoc/api/billing/sepay` chỉ tại thời điểm cắt chuyển (thầy/Chủ tịch làm trong SePay).
+- Webhook SePay: đổi URL webhook sang `https://thayvinh.vn/hoc/api/billing/sepay` chỉ tại thời điểm cắt chuyển (thầy/Chủ tịch làm trong SePay).
 
 ## 9. Cắt chuyển và ROLLBACK
 | Bước | Việc | Rollback |
@@ -135,9 +136,9 @@ npm start         # next start (PORT do host cấp)
 | C1 | Hạ TTL DNS 300s | Nâng lại TTL |
 | C2 | Thông báo bảo trì ngắn; **đóng băng ghi** hệ cũ (tắt đăng ký/nạp tiền/chat, giữ xem) | Mở lại ghi hệ cũ |
 | C3 | Dump/chuyển phần chênh + auth.users; đếm lại | Bỏ DB mới, hệ cũ mở ghi |
-| C4 | Đổi DNS `vip.onthi.ai` → host mới (domain mới nên hệ cũ không bị ảnh hưởng) | Trỏ DNS về trang tạm hoặc gỡ bản ghi |
+| C4 | Đổi DNS `thayvinh.vn` → host mới (domain mới nên hệ cũ không bị ảnh hưởng) | Trỏ DNS về trang tạm hoặc gỡ bản ghi |
 | C5 | Đổi webhook SePay, Google redirect, `CRM` liên kết | Đổi lại URL cũ |
-| C6 | Chuyển hướng `onthi.thayvinhtoan.vn` → `vip.onthi.ai` (chỉ khi GO thêm lần nữa) | Gỡ redirect trên Vercel cũ |
+| C6 | Chuyển hướng `onthi.thayvinhtoan.vn` → `thayvinh.vn` (chỉ khi GO thêm lần nữa) | Gỡ redirect trên Vercel cũ |
 | C7 | Theo dõi 14 ngày; giữ Vercel + Supabase cũ, không xóa | Quay về hệ cũ: gỡ redirect C6, đồng bộ ngược dữ liệu ghi mới (cần script đếm chênh) |
 Lưu ý: sau C6, dữ liệu ghi mới ở hệ mới; rollback phải đồng bộ ngược (đăng ký/nạp tiền mới) — ghi danh sách id thay đổi từ thời điểm C4.
 
@@ -145,7 +146,7 @@ Lưu ý: sau C6, dữ liệu ghi mới ở hệ mới; rollback phải đồng b
 GO khi đủ: host đạt mục 4 (stream + timeout 120s), build/test PASS trên đúng SHA, migrations chạy sạch trên DB rỗng, RLS kiểm đạt, đếm dữ liệu khớp 100%, QA dưới đây PASS bởi QA độc lập, có lời duyệt của Chủ tịch/thầy. Thiếu một → NO-GO.
 
 QA sau chuyển (tài khoản test, không dùng tài khoản học viên thật):
-- [ ] Đăng ký, đăng nhập email/mật khẩu, quên mật khẩu (thư về đúng link vip.onthi.ai), đăng xuất, đăng nhập Google.
+- [ ] Đăng ký, đăng nhập email/mật khẩu, quên mật khẩu (thư về đúng link thayvinh.vn), đăng xuất, đăng nhập Google.
 - [ ] Một phiên duy nhất (`elearning_active_sessions`) vẫn hoạt động.
 - [ ] Học viên chỉ thấy khóa được ghi danh; admin/manager thấy console đúng quyền.
 - [ ] Video phát (Cloudflare), tiến độ lưu và hiện lại sau refresh.
@@ -167,10 +168,10 @@ QA sau chuyển (tài khoản test, không dùng tài khoản học viên thật
 ## 12. Câu cần Chủ tịch/thầy trả lời
 1. Chi tiết gói Mắt Bão Vibe Host (tên gói, có Node.js? SSH? RAM? timeout?), người có quyền panel.
 2. Supabase mới: thầy tạo project (URL, anon key, service role) và cấp quyền cho người triển khai thế nào.
-3. Quyền DNS `onthi.ai` nằm ở đâu (Mắt Bão hay nơi khác), ai sửa.
+3. Quyền DNS `thayvinh.vn` (Chủ tịch 02/12: domain và Vibe Host cùng nằm ở Mắt Bão → DNS sửa ngay trong panel Mắt Bão; [CHƯA XÁC MINH] ai giữ tài khoản). `thayvinh.vn` hiện đang chạy gì? Nếu đang có site/email thì KHÔNG đè gốc: dùng subdomain hoặc cắt chuyển riêng có duyệt.
 4. AI backend (CRM `crm.thayvinhtoan.vn`, gia sư AI, lịch sử chat, ví AI) chuyển theo sang hệ của thầy hay vẫn dùng CRM chung?
 5. Video Cloudflare: giữ tài khoản Cloudflare hiện tại hay chuyển sang tài khoản của thầy?
-6. URL mới giữ `/hoc` hay về gốc `vip.onthi.ai/`? Link "trang bán hàng" vẫn về thayvinhtoan.vn?
-7. Sau cắt chuyển, `onthi.thayvinhtoan.vn` chuyển hướng sang vip.onthi.ai hay chạy song song lâu dài?
+6. URL mới giữ `/hoc` hay về gốc `thayvinh.vn/`? Link "trang bán hàng" vẫn về thayvinhtoan.vn?
+7. Sau cắt chuyển, `onthi.thayvinhtoan.vn` chuyển hướng sang thayvinh.vn hay chạy song song lâu dài?
 8. (Đã chốt 02/12) Đợt 1 chuyển GIAO DIỆN CŨ `9a28a16`; giao diện mới cập nhật sau.
 9. Google OAuth client: dùng client hiện tại (thêm redirect) hay thầy tạo client mới?

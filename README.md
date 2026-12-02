@@ -1,7 +1,7 @@
-# Bộ chuyển giao onthi → vip.onthi.ai
+# Bộ chuyển giao onthi → thayvinh.vn
 
 Mục đích: đưa web học viên đang chạy ở `https://onthi.thayvinhtoan.vn/hoc` (Next.js, Vercel, Supabase dùng chung) sang
-`https://vip.onthi.ai` trên hosting **Mắt Bão Vibe Host của Thầy Vinh** và **Supabase riêng của thầy**, có kiểm đếm dữ liệu và đường lui.
+`https://thayvinh.vn` trên hosting **Mắt Bão Vibe Host của Thầy Vinh** và **Supabase riêng của thầy**, có kiểm đếm dữ liệu và đường lui.
 
 Bộ này **chỉ có tài liệu, cấu hình mẫu và script kiểm chỉ-đọc**. Không có mã nguồn web, không có khóa, không có dữ liệu học viên.
 Mã nguồn nằm ở repo private `manhlifecom-prog/vercel-elearning` (xem PLAN.md mục 2).
@@ -19,7 +19,7 @@ Mã nguồn nằm ở repo private `manhlifecom-prog/vercel-elearning` (xem PLAN
 | `PROMPT-TRIEN-KHAI.md` | Prompt dán vào Claude để thực hiện |
 | `config/.env.example` | Tên biến môi trường (không giá trị) |
 | `config/supabase-auth-urls.md` | Site URL, redirect URL, Google provider |
-| `config/dns-vip-onthi-ai.md` | Mẫu bản ghi DNS (giá trị lấy từ nhà cung cấp) |
+| `config/dns-thayvinh-vn.md` | Mẫu bản ghi DNS (giá trị lấy từ nhà cung cấp) |
 | `scripts/check-host.sh` | Kiểm Node/npm/curl/ghi file trên máy chủ đích (chỉ đọc + thư mục tạm) |
 | `scripts/verify-env.mjs` | So `.env` với `.env.example`, không in giá trị |
 | `scripts/count-tables.sql` | Đếm hàng các bảng trước/sau chuyển (chỉ SELECT) |

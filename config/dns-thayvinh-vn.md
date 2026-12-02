@@ -1,4 +1,4 @@
-# DNS/SSL cho vip.onthi.ai
+# DNS/SSL cho thayvinh.vn
 
 Không đoán IP. Giá trị lấy từ trang "gắn tên miền" của host đích.
 
@@ -10,6 +10,6 @@ Không đoán IP. Giá trị lấy từ trang "gắn tên miền" của host đ�
 
 Các bước:
 1. 24–48 giờ trước cắt chuyển: tạo bản ghi trỏ tới host thử hoặc hạ TTL = 300.
-2. Bật SSL (Let's Encrypt/AutoSSL) trên host; kiểm `curl -I https://vip.onthi.ai/hoc` trả 200/3xx, chứng chỉ đúng tên.
+2. Bật SSL (Let's Encrypt/AutoSSL) trên host; kiểm `curl -I https://thayvinh.vn/hoc` trả 200/3xx, chứng chỉ đúng tên.
 3. Ép HTTPS. Không đặt CDN cache cho `/hoc/api/*`.
 4. Rollback: xóa/đổi lại bản ghi `vip`; hệ cũ `onthi.thayvinhtoan.vn` không phụ thuộc bản ghi này.

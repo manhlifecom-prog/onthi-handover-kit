@@ -4,9 +4,9 @@
 
 | Mục | Giá trị |
 |---|---|
-| Site URL | `https://vip.onthi.ai` (hoặc `https://vip.onthi.ai/hoc` nếu giữ basePath — chốt theo PLAN 12.6) |
-| Redirect URLs | `https://vip.onthi.ai/hoc/auth/callback` |
-| | `https://vip.onthi.ai/hoc/**` |
+| Site URL | `https://thayvinh.vn` (hoặc `https://thayvinh.vn/hoc` nếu giữ basePath — chốt theo PLAN 12.6) |
+| Redirect URLs | `https://thayvinh.vn/hoc/auth/callback` |
+| | `https://thayvinh.vn/hoc/**` |
 | | domain thử nghiệm của host (thêm khi QA, gỡ sau GO) |
 
 Mã gọi redirect: `membershipUrl("/auth/callback")` trong `src/lib/app-origin.ts` (đăng ký, gửi lại thư, Google). Phải sửa origin gắn cứng trước (PLAN 3.6).
