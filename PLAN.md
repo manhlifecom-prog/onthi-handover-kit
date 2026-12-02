@@ -19,7 +19,7 @@ Ký hiệu: **[ĐÃ XÁC MINH]** đọc từ mã/git ngày 02/12; **[CHƯA XÁC 
 | Live `onthi.thayvinhtoan.vn` | Vercel project `vercel-elearning`, `dpl_2ANjUvVUJddDPQvKp8rdKXBvV7Br` = HEAD + WIP | theo `ads-ops/onthi-ui-speed-20261202/BAO-CAO.md` (đối chiếu trước đó, không đọc lại live hôm nay) |
 | Bản live đã chép thành commit | `9a28a16` "Snapshot live tree: HEAD 8750be8 + Codex WIP" (31 file, +2066/−136) | [ĐÃ XÁC MINH] |
 | **NGUỒN CHUYỂN GIAO ĐỢT 1 = GIAO DIỆN CŨ (bản live)** | nhánh remote `onthi-live-giao-dien-cu-20261202` = commit `9a28a16` (Chủ tịch 02/12: "Chuyển giao giao diện cũ trước, giao diện mới update sau") | [ĐÃ XÁC MINH] đã push |
-| Giao diện mới (update SAU, chưa dùng cho đợt 1) | nhánh remote `onthi-ui-speed-20261202`, HEAD `e192730` (đã sửa chữ đậm admin) | [ĐÃ XÁC MINH]; QA độc lập PASS có điều kiện (`ads-ops/onthi-ui-speed-20261202/QA-doc-lap.md`) |
+| Giao diện MỚI (thiết kế lại hẳn, update SAU đợt 1) | nhánh remote `onthi-giao-dien-moi-20261202`, HEAD `cc7bb8f` (đăng nhập + Thầy Vinh AI + quản trị, hệ tokens "vở ô ly"); chưa QA độc lập/chưa preview. Nhánh `onthi-ui-speed-20261202` (`e192730`) chỉ là bản thu gọn bố cục, không dùng. | [ĐÃ XÁC MINH]; QA độc lập PASS có điều kiện (`ads-ops/onthi-ui-speed-20261202/QA-doc-lap.md`) |
 | Commit trên nhánh sau 8750be8 | `9a28a16` → `eee85a2` (demo mode badge) → `3fcb1dc` (UI rail/history/login/admin) → `9f0e1a8` → `9aa7c41` | [ĐÃ XÁC MINH] |
 | Còn chờ của bản UI mới | chưa preview/QA thật bằng tài khoản test; Chủ tịch muốn thiết kế mới hẳn (bản hiện tại mới là thu gọn bố cục) | theo QA-doc-lap.md |
 | Writer onthi hiện tại | TV1/Claude (Codex đã dừng code) | theo giao việc 02/12 |
@@ -35,7 +35,7 @@ git clone https://github.com/manhlifecom-prog/vercel-elearning.git onthi-src
 cd onthi-src && git checkout onthi-live-giao-dien-cu-20261202
 git rev-parse --short HEAD   # phải ra 9a28a16
 ```
-Giao diện mới làm ĐỢT SAU: `git checkout onthi-ui-speed-20261202` (HEAD hiện `e192730`) — chỉ dùng khi Chủ tịch duyệt bản giao diện mới. Người nhận cần được chủ repo cấp quyền đọc repo private `vercel-elearning` (chủ repo tự cấp; kit không cấp quyền).
+Giao diện mới làm ĐỢT SAU: `git checkout onthi-giao-dien-moi-20261202` (HEAD hiện `cc7bb8f`) — chỉ dùng khi Chủ tịch duyệt bản giao diện mới. Người nhận cần được chủ repo cấp quyền đọc repo private `vercel-elearning` (chủ repo tự cấp; kit không cấp quyền).
 
 ## 3. Kiến trúc hiện tại (đọc từ mã `9aa7c41`; khác biệt với `9a28a16` chỉ ở giao diện, không đổi kiến trúc/env/DB)
 ### 3.1 Khung
