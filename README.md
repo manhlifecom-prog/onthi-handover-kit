@@ -4,7 +4,7 @@ Mục đích: đưa web học viên đang chạy ở `https://onthi.thayvinhtoan
 `https://thayvinh.vn` trên hosting **Mắt Bão Vibe Host của Thầy Vinh** và **Supabase riêng của thầy**, có kiểm đếm dữ liệu và đường lui.
 
 Bộ này **chỉ có tài liệu, cấu hình mẫu và script kiểm chỉ-đọc**. Không có mã nguồn web, không có khóa, không có dữ liệu học viên.
-Mã nguồn nằm ở repo private `manhlifecom-prog/vercel-elearning` (xem PLAN.md mục 2).
+Mã nguồn nằm ở repo `manhlifecom-prog/vercel-elearning` (public) (xem PLAN.md mục 2).
 
 ## Cách dùng (3 dòng)
 1. Mở Claude Code, dán link repo GitHub của bộ này.
@@ -26,7 +26,7 @@ Mã nguồn nằm ở repo private `manhlifecom-prog/vercel-elearning` (xem PLAN
 | `scripts/scan-secrets.sh` | Quét bộ kit tìm khóa/email/SĐT trước khi commit |
 
 ## Cảnh báo bảo mật
-- Repo này phải để **private**. Không commit `.env`, bản dump SQL, CSV, ảnh chụp có dữ liệu học viên.
+- Repo này đang PUBLIC (Chủ tịch duyệt 02/12). Không commit `.env`, bản dump SQL, CSV, ảnh chụp có dữ liệu học viên.
 - Khóa (Supabase service_role, R2, SePay, mật khẩu cookie) chỉ nhập vào bảng biến môi trường của host, không dán vào chat công khai, không ghi vào repo.
 - `auth.users` (mật khẩu băm) chỉ chuyển bằng kênh hợp pháp (dump trực tiếp DB→DB do chủ dữ liệu làm), không qua repo.
 - Chạy `scripts/scan-secrets.sh` trước mỗi commit.

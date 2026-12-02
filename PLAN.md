@@ -13,7 +13,7 @@ Ký hiệu: **[ĐÃ XÁC MINH]** đọc từ mã/git ngày 02/12; **[CHƯA XÁC 
 | Mục | Giá trị | Trạng thái |
 |---|---|---|
 | Repo gốc local | `Thầy Vinh Toán/elearning-restore-ai` | [ĐÃ XÁC MINH] |
-| Remote | `github.com/manhlifecom-prog/vercel-elearning` (private) | [ĐÃ XÁC MINH] remote; quyền private: [CHƯA XÁC MINH lại hôm nay] |
+| Remote | `github.com/manhlifecom-prog/vercel-elearning` (public) | [ĐÃ XÁC MINH] remote; quyền private: [CHƯA XÁC MINH lại hôm nay] |
 | HEAD đã commit | `8750be8` "Preserve streaming cache controls through the AI proxy" | [ĐÃ XÁC MINH] |
 | WIP chưa commit trong repo gốc | 16 file sửa + 15 mục mới (xem dưới) | [ĐÃ XÁC MINH] `git status` |
 | Live `onthi.thayvinhtoan.vn` | Vercel project `vercel-elearning`, `dpl_2ANjUvVUJddDPQvKp8rdKXBvV7Br` = HEAD + WIP | theo `ads-ops/onthi-ui-speed-20261202/BAO-CAO.md` (đối chiếu trước đó, không đọc lại live hôm nay) |

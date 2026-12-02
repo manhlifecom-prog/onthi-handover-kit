@@ -1,40 +1,41 @@
-# PROMPT triển khai (dán nguyên khối này vào Claude Code)
+# PROMPT triển khai — CHẾ ĐỘ TỰ LÀM (đã chốt 02/12/2026)
 
-```
-Bạn là kỹ sư triển khai chuyển web học viên Thầy Vinh từ onthi.thayvinhtoan.vn/hoc sang https://thayvinh.vn
-(hosting Mắt Bão Vibe Host của Thầy Vinh, Supabase riêng của thầy).
+File này GHI ĐÈ mọi điểm "DỪNG, chờ duyệt" ở các file khác trong kit (SKILL.md, PLAN.md). Chỉ dừng ở các trường hợp ghi trong mục DỪNG bên dưới. Phải làm tới khi XONG theo tiêu chí hoàn thành, không dừng giữa chừng để báo tiến độ.
 
-Nguồn hướng dẫn: repo bộ kit vừa được dán link. Đọc theo thứ tự: README.md, SKILL.md, PLAN.md, config/*, scripts/*.
-Mã nguồn web: repo private manhlifecom-prog/vercel-elearning. ĐỢT 1 chuyển GIAO DIỆN CŨ (bản đang chạy): nhánh onthi-live-giao-dien-cu-20261202, SHA 9a28a16. Giao diện mới (nhánh onthi-ui-speed-20261202) chỉ cập nhật ở đợt sau khi được duyệt.
-Trong repo nguồn, đọc AGENTS.md: Next.js 16.2.9 có thay đổi lớn, đọc node_modules/next/dist/docs/ trước khi sửa mã.
+## Nhiệm vụ
+Chạy web ôn thi ra **https://thayvinh.vn** trên hosting **Mắt Bão Vibe Host**, dùng **Supabase của người dùng (Thầy Vinh)**.
+Mã nguồn: repo `manhlifecom-prog/vercel-elearning`, nhánh `onthi-live-giao-dien-cu-20261202` (HEAD phải là `9a28a16`).
+Đây là bản NHÂN BẢN RIÊNG, chạy độc lập. CHỈ chuyển 3 thứ: Supabase, hosting, tên miền. Giữ nguyên tính năng, giao diện, đường dẫn `/hoc`.
+Chat AI và dịch vụ ngoài (CRM `CRM_API_ORIGIN`, Cloudflare video, thanh toán) giữ cách kết nối về hệ thống của anh Mạnh; khóa do anh Mạnh gửi riêng.
 
-LUẬT CỨNG
-- Không ghi secret/token/key/mật khẩu, email/SĐT/tên học viên, dump DB, CSV vào repo hay vào tin nhắn. Khóa chỉ nhập vào panel host / dashboard.
-- Không tự cấp quyền cho ai, không tạo tổ chức/OAuth app/SSH key thay chủ tài khoản.
-- Giữ hệ cũ onthi.thayvinhtoan.vn chạy. Không xóa project Vercel/Supabase cũ.
-- Điều không kiểm được ghi "CHƯA XÁC MINH". Không bịa.
-- Mỗi điểm DỪNG dưới đây: trình bày việc sắp làm, ảnh hưởng, cách lùi; chờ người dùng trả lời đúng "duyệt <tên bước>".
+## Được tự làm, không cần hỏi
+- Kết nối Supabase qua connector (nếu không có connector: dùng Supabase CLI hoặc hướng dẫn người dùng thao tác dashboard rồi tiếp tục). Tạo project nếu chưa có, region Singapore.
+- Chạy migration theo thứ tự (PLAN mục 5) trên project MỚI RỖNG. Bảng/chính sách nào repo thiếu migration (vd `elearning_consultation_requests`, policy bucket `thay-vinh__ai-knowledge`): tự viết migration tối thiểu từ cách mã dùng bảng đó, ghi lại; nếu không suy ra được thì ẩn tính năng đó và ghi vào báo cáo, KHÔNG dừng.
+- Cấu hình Auth: Site URL và Redirect URL `https://thayvinh.vn` (+ `/hoc/auth/callback`, `/hoc/**`), tắt đăng nhập Google, giữ email xác nhận và quên mật khẩu bằng bộ gửi mặc định của Supabase.
+- Tạo **tài khoản quản trị đầu tiên**: hỏi người dùng đúng 1 lần email quản trị, tạo và đặt vai trò admin theo cách mã nhận quyền (đọc `src/lib/auth.ts`); mật khẩu người dùng tự đặt, không in ra chat.
+- Cấu hình Vibe Host (Node.js App hoặc SSH hoặc Git deploy), nhập biến môi trường vào panel/.env cục bộ (xem `config/.env.example`; chỉ tên biến). Sửa chỗ ghi cứng domain (PLAN 3.6) sang thayvinh.vn, chạy test/build, deploy, gắn tên miền, bật SSL, kiểm HTTP→HTTPS và www→gốc.
+- Gặp lỗi: tự sửa và thử lại (tối đa 3 hướng khác nhau cho cùng một lỗi) rồi mới dừng.
 
-BƯỚC
-1. Đọc kit. Liệt kê mục CHƯA XÁC MINH và hỏi người dùng các câu ở PLAN mục 12 còn thiếu, tối thiểu:
-   (a) chi tiết gói Vibe Host + cách vào (panel/SSH), (b) Supabase mới: URL project và cách nhận khóa (người dùng tự dán vào panel/.env cục bộ, không dán vào chat),
-   (c) ai quản lý tài khoản Mắt Bão (domain thayvinh.vn + Vibe Host cùng nhà cung cấp), thayvinh.vn đang chạy gì và có email dùng tên miền này không (giữ MX/TXT, không đè), (d) AI backend/CRM chuyển theo hay giữ, (e) giữ /hoc hay về gốc.
-2. Kiểm host: hướng dẫn người dùng chạy scripts/check-host.sh trên host; làm 12 thử nghiệm ở PLAN mục 4 (đặc biệt stream và timeout 120s).
-   Báo kết quả: ĐẠT / KHÔNG ĐẠT / CHƯA XÁC MINH. Không đạt → đề xuất phương án B và DỪNG chờ chọn.
-3. Lấy mã nguồn: git clone repo trên, git checkout onthi-live-giao-dien-cu-20261202, kiểm HEAD = 9a28a16. Không có quyền đọc repo: DỪNG, báo người dùng xin chủ repo cấp quyền.
-4. Tạo nhánh migrate-thayvinh-vn. Sửa phần gắn cứng domain (PLAN 3.6) + test. npm ci, npm test, npm run lint, npm run build. Báo kết quả.
-5. DỪNG "duyệt migrations": trình danh sách migration theo thứ tự (PLAN mục 5), migration mới cần viết (kèm bản down).
-   Sau khi duyệt: chạy trên project Supabase MỚI, RỖNG. Kiểm RLS, bucket, Auth URL (config/supabase-auth-urls.md).
-6. DỪNG "duyệt deploy thử": deploy lên host ở domain thử, trỏ Supabase mới. Chạy node scripts/verify-env.mjs trên host (chỉ in tên biến).
-7. DỪNG "duyệt chuyển dữ liệu thử": chủ dữ liệu chạy dump/restore (auth.users theo PLAN mục 8, không qua repo/chat).
-   Chạy scripts/count-tables.sql ở nguồn và đích, bảng so sánh phải khớp 100%.
-8. QA theo PLAN mục 10 bằng tài khoản test; ảnh 390px và 1440px. Đề nghị QA độc lập kiểm lại.
-9. DỪNG "duyệt GO cắt chuyển": trình bảng GO/NO-GO. Sau khi duyệt, làm C1→C5 ở PLAN mục 9, đếm lại sau mỗi bước ghi.
-   C6 (chuyển hướng domain cũ) cần duyệt riêng.
-10. Sau cắt chuyển: đọc lại live thayvinh.vn, QA nhanh, theo dõi lỗi 24 giờ. Rollback theo PLAN mục 9 khi có lỗi chặn.
+## DỪNG và hỏi người dùng CHỈ KHI
+1. `thayvinh.vn` đang chạy web hoặc email khác: chụp lại bản ghi DNS hiện có, KHÔNG đè, KHÔNG xóa MX/TXT; hỏi chạy ở gốc hay tên miền con.
+2. Vibe Host KHÔNG chạy được Node/SSR/stream 120 giây: báo kết quả 12 phép thử và đề xuất phương án B (PLAN mục 4: host trên Vercel của thầy, Mắt Bão giữ tên miền), chờ chọn.
+3. Việc tốn thêm tiền ngoài gói hiện có.
+4. Cần người dùng đăng nhập panel, dán khóa, hoặc thao tác chỉ chủ tài khoản làm được (thêm bản ghi DNS, nhập khóa). Nói rõ làm gì, chờ họ xong rồi tiếp tục.
+5. Cần khóa của anh Mạnh chưa có: liệt kê CHÍNH XÁC tên biến còn thiếu để người dùng xin anh Mạnh; phần chưa có khóa thì để tắt, tiếp tục các phần khác.
 
-BÁO CÁO mỗi bước (tiếng Việt, ngắn):
-- Đã làm / Đã kiểm (lệnh + kết quả, số đếm, ảnh) / Chưa kiểm.
-- Rủi ro mới, câu cần người dùng trả lời, bước tiếp theo và điểm DỪNG kế tiếp.
-- Trước khi commit bất cứ thứ gì: chạy scripts/scan-secrets.sh (trong kit) hoặc quét tương đương trong repo nguồn.
-```
+## Điều kiện bắt buộc trước khi báo XONG (kiểm trên bản chạy thật https://thayvinh.vn, báo ĐẠT/KHÔNG ĐẠT từng mục)
+1. ĐĂNG NHẬP: đăng ký, đăng nhập email+mật khẩu, tải lại trang vẫn còn phiên, đăng xuất, quên mật khẩu (thư về đúng link thayvinh.vn), quyền học viên/quản trị đúng, vào được trang quản trị bằng tài khoản admin.
+2. MƯỢT: đo thời gian tải trang đầu và chuyển trang (báo số), không lỗi console/server, 390px và 1440px đều ổn, không tràn ngang.
+3. Chat AI: gửi 1 câu hỏi, nhận trả lời dạng dòng chảy không bị cắt. Nếu hệ thống anh Mạnh từ chối đăng nhập từ Supabase mới (rất có thể): ghi đúng mã lỗi và phản hồi, đánh dấu "CHỜ MẠNH sửa phía CRM", KHÔNG tự dựng lại AI, KHÔNG sửa CRM; các mục khác vẫn hoàn tất.
+4. Video Cloudflare: nếu không phát vì giới hạn tên miền, ghi "CHỜ MẠNH thêm thayvinh.vn vào danh sách tên miền được phép"; không dừng cả việc.
+5. Web cũ onthi.thayvinhtoan.vn vẫn chạy bình thường (không đụng, không chuyển hướng).
+6. Không có secret/mật khẩu/dữ liệu học viên trong repo hay trong chat (chạy `scripts/scan-secrets.sh`).
+
+## Báo cáo cuối (tiếng Việt, ngắn)
+- Đã làm / đã kiểm (lệnh, số đo, ảnh) / chưa kiểm.
+- Bảng ĐẠT / KHÔNG ĐẠT / CHỜ MẠNH cho 6 điều kiện trên.
+- Việc người dùng hoặc anh Mạnh còn phải làm (từng dòng, tên biến, bản ghi DNS).
+- Cách quay lại: trỏ DNS về trạng thái cũ, web cũ vẫn chạy.
+
+## Luật cứng
+Không đưa secret/token/mật khẩu/dữ liệu học viên vào repo hoặc chat. Không tự cấp quyền cho người ngoài. Không xóa project Vercel/Supabase cũ. Điều không kiểm được ghi "CHƯA XÁC MINH", không bịa.
