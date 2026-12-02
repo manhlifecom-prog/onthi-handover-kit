@@ -6,7 +6,7 @@ File này GHI ĐÈ mọi điểm "DỪNG, chờ duyệt" ở các file khác tro
 Chạy web ôn thi ra **https://thayvinh.vn** trên hosting **Mắt Bão Vibe Host**, dùng **Supabase của người dùng (Thầy Vinh)**.
 Mã nguồn: repo `manhlifecom-prog/vercel-elearning`, nhánh `onthi-live-giao-dien-cu-20261202` (HEAD phải là `9a28a16`).
 Đây là bản NHÂN BẢN RIÊNG, chạy độc lập. CHỈ chuyển 3 thứ: Supabase, hosting, tên miền. Giữ nguyên tính năng, giao diện, đường dẫn `/hoc`.
-Chat AI và dịch vụ ngoài (CRM `CRM_API_ORIGIN`, Cloudflare video, thanh toán) giữ cách kết nối về hệ thống của anh Mạnh; khóa do anh Mạnh gửi riêng.
+Chat AI và dịch vụ ngoài (CRM `CRM_API_ORIGIN`, thanh toán AI) giữ cách kết nối về hệ thống của anh Mạnh; khóa do anh Mạnh gửi riêng. KHÔNG dùng Cloudflare/video: không cấu hình 5 biến `CLOUDFLARE_*` (mã tự coi là "chưa cấu hình", web không sập), ẩn các mục xem/tải video.
 
 ## Được tự làm, không cần hỏi
 - Kết nối Supabase qua connector (nếu không có connector: dùng Supabase CLI hoặc hướng dẫn người dùng thao tác dashboard rồi tiếp tục). Tạo project nếu chưa có, region Singapore.
@@ -27,7 +27,7 @@ Chat AI và dịch vụ ngoài (CRM `CRM_API_ORIGIN`, Cloudflare video, thanh to
 1. ĐĂNG NHẬP: đăng ký, đăng nhập email+mật khẩu, tải lại trang vẫn còn phiên, đăng xuất, quên mật khẩu (thư về đúng link thayvinh.vn), quyền học viên/quản trị đúng, vào được trang quản trị bằng tài khoản admin.
 2. MƯỢT: đo thời gian tải trang đầu và chuyển trang (báo số), không lỗi console/server, 390px và 1440px đều ổn, không tràn ngang.
 3. Chat AI: gửi 1 câu hỏi, nhận trả lời dạng dòng chảy không bị cắt. Nếu hệ thống anh Mạnh từ chối đăng nhập từ Supabase mới (rất có thể): ghi đúng mã lỗi và phản hồi, đánh dấu "CHỜ MẠNH sửa phía CRM", KHÔNG tự dựng lại AI, KHÔNG sửa CRM; các mục khác vẫn hoàn tất.
-4. Video Cloudflare: nếu không phát vì giới hạn tên miền, ghi "CHỜ MẠNH thêm thayvinh.vn vào danh sách tên miền được phép"; không dừng cả việc.
+4. Video/Cloudflare: KHÔNG dùng. Không đặt biến `CLOUDFLARE_*`; các mục video ẩn hoặc báo "chưa có video", không lỗi console/server. Không tính là thiếu.
 5. Web cũ onthi.thayvinhtoan.vn vẫn chạy bình thường (không đụng, không chuyển hướng).
 6. Không có secret/mật khẩu/dữ liệu học viên trong repo hay trong chat (chạy `scripts/scan-secrets.sh`).
 
