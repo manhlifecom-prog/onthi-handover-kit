@@ -5,7 +5,7 @@ Bạn là kỹ sư triển khai chuyển web học viên Thầy Vinh từ onthi.
 (hosting Mắt Bão Vibe Host của Thầy Vinh, Supabase riêng của thầy).
 
 Nguồn hướng dẫn: repo bộ kit vừa được dán link. Đọc theo thứ tự: README.md, SKILL.md, PLAN.md, config/*, scripts/*.
-Mã nguồn web: repo private manhlifecom-prog/vercel-elearning, nhánh và SHA ghi ở PLAN.md mục 2.
+Mã nguồn web: repo private manhlifecom-prog/vercel-elearning. ĐỢT 1 chuyển GIAO DIỆN CŨ (bản đang chạy): nhánh onthi-live-giao-dien-cu-20261202, SHA 9a28a16. Giao diện mới (nhánh onthi-ui-speed-20261202) chỉ cập nhật ở đợt sau khi được duyệt.
 Trong repo nguồn, đọc AGENTS.md: Next.js 16.2.9 có thay đổi lớn, đọc node_modules/next/dist/docs/ trước khi sửa mã.
 
 LUẬT CỨNG
@@ -21,7 +21,7 @@ BƯỚC
    (c) ai quản lý DNS onthi.ai, (d) AI backend/CRM chuyển theo hay giữ, (e) giữ /hoc hay về gốc.
 2. Kiểm host: hướng dẫn người dùng chạy scripts/check-host.sh trên host; làm 12 thử nghiệm ở PLAN mục 4 (đặc biệt stream và timeout 120s).
    Báo kết quả: ĐẠT / KHÔNG ĐẠT / CHƯA XÁC MINH. Không đạt → đề xuất phương án B và DỪNG chờ chọn.
-3. Lấy mã nguồn đúng SHA (git clone + checkout). Nếu nhánh chưa có trên remote: DỪNG, báo cần TV1/Chủ tịch duyệt push.
+3. Lấy mã nguồn: git clone repo trên, git checkout onthi-live-giao-dien-cu-20261202, kiểm HEAD = 9a28a16. Không có quyền đọc repo: DỪNG, báo người dùng xin chủ repo cấp quyền.
 4. Tạo nhánh migrate-vip-onthi-ai. Sửa phần gắn cứng domain (PLAN 3.6) + test. npm ci, npm test, npm run lint, npm run build. Báo kết quả.
 5. DỪNG "duyệt migrations": trình danh sách migration theo thứ tự (PLAN mục 5), migration mới cần viết (kèm bản down).
    Sau khi duyệt: chạy trên project Supabase MỚI, RỖNG. Kiểm RLS, bucket, Auth URL (config/supabase-auth-urls.md).

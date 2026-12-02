@@ -18,24 +18,26 @@ Ký hiệu: **[ĐÃ XÁC MINH]** đọc từ mã/git ngày 02/12; **[CHƯA XÁC 
 | WIP chưa commit trong repo gốc | 16 file sửa + 15 mục mới (xem dưới) | [ĐÃ XÁC MINH] `git status` |
 | Live `onthi.thayvinhtoan.vn` | Vercel project `vercel-elearning`, `dpl_2ANjUvVUJddDPQvKp8rdKXBvV7Br` = HEAD + WIP | theo `ads-ops/onthi-ui-speed-20261202/BAO-CAO.md` (đối chiếu trước đó, không đọc lại live hôm nay) |
 | Bản live đã chép thành commit | `9a28a16` "Snapshot live tree: HEAD 8750be8 + Codex WIP" (31 file, +2066/−136) | [ĐÃ XÁC MINH] |
-| **Bản giao diện mới (nguồn phải dùng)** | nhánh `onthi-ui-speed-20261202`, worktree `Thầy Vinh Toán/onthi-ui-speed-wt`, HEAD `9aa7c41` | [ĐÃ XÁC MINH]; QA độc lập PASS có điều kiện (`ads-ops/onthi-ui-speed-20261202/QA-doc-lap.md`) |
+| **NGUỒN CHUYỂN GIAO ĐỢT 1 = GIAO DIỆN CŨ (bản live)** | nhánh remote `onthi-live-giao-dien-cu-20261202` = commit `9a28a16` (Chủ tịch 02/12: "Chuyển giao giao diện cũ trước, giao diện mới update sau") | [ĐÃ XÁC MINH] đã push |
+| Giao diện mới (update SAU, chưa dùng cho đợt 1) | nhánh remote `onthi-ui-speed-20261202`, HEAD `e192730` (đã sửa chữ đậm admin) | [ĐÃ XÁC MINH]; QA độc lập PASS có điều kiện (`ads-ops/onthi-ui-speed-20261202/QA-doc-lap.md`) |
 | Commit trên nhánh sau 8750be8 | `9a28a16` → `eee85a2` (demo mode badge) → `3fcb1dc` (UI rail/history/login/admin) → `9f0e1a8` → `9aa7c41` | [ĐÃ XÁC MINH] |
-| Còn chờ của bản UI mới | lỗi chữ đậm admin; chưa preview/QA thật bằng tài khoản test | theo QA-doc-lap.md |
+| Còn chờ của bản UI mới | chưa preview/QA thật bằng tài khoản test; Chủ tịch muốn thiết kế mới hẳn (bản hiện tại mới là thu gọn bố cục) | theo QA-doc-lap.md |
 | Writer onthi hiện tại | TV1/Claude (Codex đã dừng code) | theo giao việc 02/12 |
 
-WIP billing/AI có trong bản live (nằm trong `9a28a16`, CHƯA có trên remote):
+WIP billing/AI có trong bản live (nằm trong `9a28a16`, ĐÃ có trên remote qua nhánh `onthi-live-giao-dien-cu-20261202`):
 - Mới: `src/app/admin/billing/`, `src/app/api/billing/` (webhook SePay), `src/components/AiBillingPanel.tsx`, `TeacherAvatar.tsx`, `src/lib/ai-billing-quote.ts(+test)`, `ai-billing-sepay.ts(+test)`, `consume-answer-stream.ts(+test)`, `default-tutor.ts`, `text-reveal.ts(+test)`.
 - Sửa: `next.config.ts`, `src/app/admin/ai/actions.ts`, `ai-workspace.css`, `globals.css`, `AdminConsole.tsx`, `AdminNavigation.tsx`, `AiMessageBubble.tsx`, `PracticeDocumentManager.tsx`, `StaffAccessPanel.tsx`, `TeachingAgentAdmin.tsx`, `TeachingAgentPicker.tsx`, `TeachingAgentSettings.tsx`, `ThayVinhAiWorkspace.tsx`, `src/lib/app-origin.ts`, `public-auth.test.ts`, `thay-vinh-ai-portal-contract.test.ts`.
 - `deployments/`, `outputs/` chưa commit: **không** đưa vào nguồn (tệp vận hành).
 
-Lấy nguồn (sau khi nhánh đã được đẩy lên remote):
+Lấy nguồn ĐỢT 1 (giao diện cũ = bản live):
 ```
 git clone https://github.com/manhlifecom-prog/vercel-elearning.git onthi-src
-cd onthi-src && git checkout onthi-ui-speed-20261202   # kiểm HEAD đúng SHA đã duyệt (hiện 9aa7c41)
+cd onthi-src && git checkout onthi-live-giao-dien-cu-20261202
+git rev-parse --short HEAD   # phải ra 9a28a16
 ```
-**Điều kiện trước:** nhánh `onthi-ui-speed-20261202` hiện CHỈ có ở local. Việc `git push origin onthi-ui-speed-20261202` (đưa cả WIP billing/AI lên GitHub) cần **TV1/Chủ tịch duyệt**; bộ kit không tự push. Nếu SHA cuối thay đổi sau khi sửa lỗi chữ đậm admin, cập nhật bảng này.
+Giao diện mới làm ĐỢT SAU: `git checkout onthi-ui-speed-20261202` (HEAD hiện `e192730`) — chỉ dùng khi Chủ tịch duyệt bản giao diện mới. Người nhận cần được chủ repo cấp quyền đọc repo private `vercel-elearning` (chủ repo tự cấp; kit không cấp quyền).
 
-## 3. Kiến trúc hiện tại (đọc từ mã `9aa7c41`)
+## 3. Kiến trúc hiện tại (đọc từ mã `9aa7c41`; khác biệt với `9a28a16` chỉ ở giao diện, không đổi kiến trúc/env/DB)
 ### 3.1 Khung
 - Next.js **16.2.9** (Turbopack build), React 19.2.4, TypeScript. `basePath: "/hoc"`. Server Actions body 4mb.
 - Có SSR, Route Handlers, Server Actions, và **`src/proxy.ts`** (thay middleware ở Next 16) chạy trên mọi `/hoc/:path*` để làm mới cookie Supabase (`auth.getClaims()`), không redirect.
@@ -170,5 +172,5 @@ QA sau chuyển (tài khoản test, không dùng tài khoản học viên thật
 5. Video Cloudflare: giữ tài khoản Cloudflare hiện tại hay chuyển sang tài khoản của thầy?
 6. URL mới giữ `/hoc` hay về gốc `vip.onthi.ai/`? Link "trang bán hàng" vẫn về thayvinhtoan.vn?
 7. Sau cắt chuyển, `onthi.thayvinhtoan.vn` chuyển hướng sang vip.onthi.ai hay chạy song song lâu dài?
-8. Duyệt push nhánh `onthi-ui-speed-20261202` lên `vercel-elearning` (sau khi sửa lỗi chữ đậm admin + QA thật).
+8. (Đã chốt 02/12) Đợt 1 chuyển GIAO DIỆN CŨ `9a28a16`; giao diện mới cập nhật sau.
 9. Google OAuth client: dùng client hiện tại (thêm redirect) hay thầy tạo client mới?
